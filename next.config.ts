@@ -15,10 +15,12 @@ const nextConfig: NextConfig = {
           {
             key: 'Link',
             value:
-              '</llms.txt>; rel="llms-txt", ' +
+              '</llms.txt>; rel="service-doc", ' +
+              '</.well-known/llms-full.txt>; rel="describedby", ' +
+              '</.well-known/openapi.json>; rel="service-desc", ' +
+              '</.well-known/api-catalog>; rel="api-catalog", ' +
               '<https://training.goodbotai.tech/.well-known/ard.json>; rel="ard", ' +
-              '</.well-known/mcp/server-card.json>; rel="mcp-server-card", ' +
-              '</.well-known/api-catalog>; rel="api-catalog"',
+              '</.well-known/mcp/server-card.json>; rel="mcp-server-card"',
           },
         ],
       },

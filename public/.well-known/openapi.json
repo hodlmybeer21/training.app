@@ -1,0 +1,248 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TrainField AI — Sales Roleplay and Scoring API",
+    "version": "1.0.0",
+    "description": "Run AI roleplay practice for sales reps and managers. Talk to a realistic AI buyer, client or employee who pushes back on price, trade terms and timing, then get a 0-100 scored debrief on discovery, objection handling, value articulation, pacing and closing. Built for beer distribution reps first, also real estate, insurance, retail and manager conversations. No account is required for the practice and scoring endpoints.",
+    "contact": {
+      "name": "GoodBot AI",
+      "url": "https://training.goodbotai.tech"
+    },
+    "license": { "name": "Proprietary" }
+  },
+  "servers": [{ "url": "https://training.goodbotai.tech" }],
+  "tags": [
+    { "name": "practice", "description": "Roleplay turns with an AI buyer" },
+    { "name": "scoring", "description": "Score a conversation into a debrief" },
+    { "name": "leads", "description": "Capture a demo visitor" }
+  ],
+  "paths": {
+    "/api/groq": {
+      "post": {
+        "tags": ["practice"],
+        "operationId": "practiceReply",
+        "summary": "Send the rep's reply and get the AI buyer's next response in character",
+        "description": "Continue a roleplay turn by turn. Pass the persona id and the conversation so far. The AI buyer answers in character with real pushback on price, trade terms, delivery windows and timing. Anonymous callers only get built-in personas and the system prompt is always set on the server.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PracticeRequest" },
+              "example": {
+                "personaId": "nh-bar-owner",
+                "messages": [
+                  { "role": "user", "content": "I've got a new IPA with three dollar margin a case and I can do a four ounce pour." }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The buyer's next line.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PracticeResponse" },
+                "example": {
+                  "choices": [
+                    {
+                      "message": {
+                        "content": "Three dollars a case is thin, and a four ounce pour on a twelve ounce bottle is a 3x pour. My volume isn't worth that."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/api/analyze": {
+      "post": {
+        "tags": ["scoring"],
+        "operationId": "scoreConversation",
+        "summary": "Score a completed roleplay conversation and return the scored debrief",
+        "description": "Returns a 0-100 overall score, a score per skill, what worked, what to fix, coaching tips, and the recommended next drill. Demo calls are scored but never saved.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AnalyzeRequest" },
+              "example": {
+                "personaId": "nh-bar-owner",
+                "transcript": [
+                  { "role": "assistant", "content": "What kind of exclusivity are you bringing?" },
+                  { "role": "user", "content": "Three dollar margin a case and a four ounce pour." }
+                ],
+                "durationSeconds": 240
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The scored debrief.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AnalysisResponse" },
+                "example": {
+                  "analysis": {
+                    "overallScore": 72,
+                    "discovery": 70,
+                    "objectionHandling": 65,
+                    "valueArticulation": 80,
+                    "confidencePacing": 75,
+                    "closingTechnique": 60,
+                    "strengths": ["Acknowledged the buyer's objection before pivoting."],
+                    "opportunities": ["Led with price before establishing any value or product fit."],
+                    "coachingTips": ["Open with a question about their current pour speed instead of the margin."],
+                    "recommendedDrill": "Grocery Chain Buyer — run the cold-space negotiation"
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/api/demo-lead": {
+      "post": {
+        "tags": ["leads"],
+        "operationId": "captureLead",
+        "summary": "Record a demo visitor's email against the scenario and score they practised",
+        "description": "Always answers { ok: true }, even when the write fails, so a broken lead form can never cost a good demo experience.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LeadRequest" },
+              "example": {
+                "email": "rep@company.com",
+                "sourcePath": "/beer-distribution",
+                "scenarioId": "nh-bar-owner",
+                "overallScore": 72
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "ok": { "type": "boolean" } },
+                  "example": { "ok": true }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Message": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "role": { "type": "string", "enum": ["user", "assistant"] },
+          "content": { "type": "string", "maxLength": 1200 }
+        }
+      },
+      "PracticeRequest": {
+        "type": "object",
+        "required": ["personaId", "messages"],
+        "properties": {
+          "personaId": { "type": "string", "description": "Public persona id. See the scenario list in the api-catalog and llms-full.txt." },
+          "messages": { "type": "array", "items": { "$ref": "#/components/schemas/Message" }, "minItems": 1, "maxItems": 24 }
+        }
+      },
+      "PracticeResponse": {
+        "type": "object",
+        "properties": {
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "message": { "$ref": "#/components/schemas/Message" } }
+            }
+          }
+        }
+      },
+      "AnalyzeRequest": {
+        "type": "object",
+        "required": ["personaId", "transcript"],
+        "properties": {
+          "personaId": { "type": "string" },
+          "transcript": { "type": "array", "items": { "$ref": "#/components/schemas/Message" }, "minItems": 1, "maxItems": 24 },
+          "durationSeconds": { "type": "integer", "minimum": 0, "maximum": 14400 }
+        }
+      },
+      "AnalysisResponse": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "overallScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "discovery": { "type": "integer" },
+              "objectionHandling": { "type": "integer" },
+              "valueArticulation": { "type": "integer" },
+              "confidencePacing": { "type": "integer" },
+              "closingTechnique": { "type": "integer" },
+              "strengths": { "type": "array", "items": { "type": "string" } },
+              "opportunities": { "type": "array", "items": { "type": "string" } },
+              "coachingTips": { "type": "array", "items": { "type": "string" } },
+              "recommendedDrill": { "type": "string" }
+            }
+          }
+        }
+      },
+      "LeadRequest": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "sourcePath": { "type": "string" },
+          "scenarioId": { "type": "string" },
+          "overallScore": { "type": "integer", "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed request.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "error": { "type": "string" } }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Too many requests from this caller.",
+        "headers": {
+          "Retry-After": { "schema": { "type": "integer" }, "description": "Seconds to wait." }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "error": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
