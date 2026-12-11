@@ -737,3 +737,53 @@ button.dash-retry { background: none; border: none; cursor: pointer; font-size: 
 .changelog-date { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
 .changelog-title { font-size: 15px; font-weight: 500; color: var(--cream); margin-bottom: 6px; }
 .changelog-body { font-size: 13px; line-height: 1.7; color: rgba(245,237,216,0.55); }
+
+/* ── SHAREABLE SCORE CARD ── */
+.score-wrap { max-width: 640px; margin: 0 auto; padding: 70px 24px 90px; text-align: center; }
+.score-eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); margin-bottom: 12px; }
+.score-scenario { font-size: 19px; color: var(--cream); font-weight: 500; margin-bottom: 34px; }
+.score-ring {
+  width: 200px; height: 200px; margin: 0 auto 26px; border-radius: 50%;
+  border: 3px solid var(--amber); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; background: var(--dark2);
+}
+.score-num { font-family: 'Bebas Neue', sans-serif; font-size: 92px; line-height: 1; }
+.score-den { font-size: 12px; color: rgba(245,237,216,0.4); letter-spacing: 0.08em; margin-top: 4px; }
+.score-band { font-size: 19px; font-weight: 500; margin-bottom: 10px; }
+.score-note { font-size: 14px; line-height: 1.7; color: rgba(245,237,216,0.55); max-width: 440px; margin: 0 auto 40px; }
+.score-skills { text-align: left; margin-bottom: 40px; }
+.score-skill { margin-bottom: 16px; }
+.score-skill-top { display: flex; justify-content: space-between; font-size: 13px; color: rgba(245,237,216,0.6); margin-bottom: 5px; }
+.score-skill-val { font-weight: 500; color: var(--cream); }
+.score-skill-track { height: 7px; background: var(--dark3); border-radius: 4px; overflow: hidden; }
+.score-skill-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.score-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+.score-cta a { display: inline-block; padding: 13px 22px; font-size: 13px; }
+.score-share { border-top: 1px solid rgba(212,134,10,0.15); padding-top: 28px; }
+.score-share-label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); margin-bottom: 14px; }
+.score-share-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+.score-share-btn {
+  padding: 10px 18px; font-size: 13px; border: 1px solid rgba(245,237,216,0.2);
+  border-radius: 4px; color: var(--cream); background: none; cursor: pointer;
+  text-decoration: none; transition: border-color 0.2s ease;
+}
+.score-share-btn:hover { border-color: var(--amber); }
+.score-share-note { font-size: 11px; color: rgba(245,237,216,0.3); }
+
+.share-card { background: var(--dark2); border: 1px solid rgba(212,134,10,0.25); border-radius: 6px; padding: 20px 20px 16px; margin: 16px 0; }
+.share-title { font-size: 15px; font-weight: 500; color: var(--cream); margin-bottom: 6px; }
+.share-sub { font-size: 12px; line-height: 1.6; color: rgba(245,237,216,0.5); margin-bottom: 14px; }
+.share-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.share-btn {
+  padding: 10px 16px; font-size: 12px; border: 1px solid rgba(245,237,216,0.2);
+  border-radius: 4px; color: var(--cream); background: none; cursor: pointer;
+  text-decoration: none; transition: border-color 0.2s ease;
+}
+.share-btn:hover { border-color: var(--amber); }
+.share-btn.primary { background: var(--amber); color: var(--dark); border-color: var(--amber); font-weight: 500; }
+.share-btn.primary:hover { background: var(--amber-light); }
+.share-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.share-note { font-size: 11px; color: rgba(245,237,216,0.3); margin-top: 10px; }
+.share-url { font-size: 11px; color: rgba(245,237,216,0.3); margin-top: 12px; word-break: break-all; }
+.share-done { border-color: rgba(157,196,75,0.4); }
+.share-done .share-title { color: var(--hop-light); }

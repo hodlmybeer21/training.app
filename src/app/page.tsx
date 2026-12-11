@@ -7,6 +7,7 @@ import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import HomeStructuredData from '@/components/HomeStructuredData';
 import LeadCapture from '@/components/LeadCapture';
+import ShareScoreCard from '@/components/ShareScoreCard';
 import { SAMPLE_INCENTIVES, getSampleIncentive, normalizeIncentiveGoal, INCENTIVE_OUTCOME_LABEL, INCENTIVE_TYPE_LABEL } from '@/lib/incentives';
 import { RE_PERSONAS, INS_PERSONAS } from '@/lib/personas/index';
 import { PUBLIC_DEMO_EXTRA_IDS } from '@/lib/demo-personas';
@@ -617,6 +618,15 @@ export default function Home() {
                   );
                 })()}
                 {analysis.recommendedDrill && (<div className="fb-quote"><strong style={{ color: 'var(--amber)' }}>Next drill: </strong>{analysis.recommendedDrill}</div>)}
+                <ShareScoreCard
+                  scenarioName={selectedPersona.name}
+                  overallScore={clamp(analysis.overallScore)}
+                  discovery={clamp(analysis.discovery)}
+                  objectionHandling={clamp(analysis.objectionHandling)}
+                  valueArticulation={clamp(analysis.valueArticulation)}
+                  confidencePacing={clamp(analysis.confidencePacing)}
+                  closingTechnique={clamp(analysis.closingTechnique)}
+                />
                 <LeadCapture
                   scenarioId={selectedPersona.id}
                   overallScore={clamp(analysis.overallScore)}
