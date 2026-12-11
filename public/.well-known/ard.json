@@ -1,0 +1,34 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "TrainField AI",
+    "identifier": "did:web:training.goodbotai.tech",
+    "documentationUrl": "https://training.goodbotai.tech/llms-full.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:training.goodbotai.tech:mcp:sales-practice",
+      "displayName": "AI Sales Roleplay Practice",
+      "type": "application/mcp-server-card+json",
+      "url": "https://training.goodbotai.tech/.well-known/mcp/server-card.json",
+      "description": "Run AI roleplay practice for sales reps and managers. Talk to a realistic AI buyer, client or employee who pushes back on price, trade terms and timing, then get a 0-100 scored debrief on discovery, objection handling, value articulation, pacing and closing. Built for beer distribution reps first, also real estate, insurance, retail, and manager conversations.",
+      "capabilities": [
+        "SalesRoleplayPractice",
+        "ObjectionHandlingCoaching",
+        "ScoredDebrief",
+        "ManagerCoaching"
+      ],
+      "representativeQueries": [
+        "let me practice a beer distributor pitch to a grocery buyer",
+        "help me get better at handling price objections",
+        "practice a difficult customer conversation before my real call",
+        "train my sales reps on objection handling",
+        "roleplay a renewal conversation with an angry customer",
+        "practice giving a performance review with difficult feedback",
+        "score my sales practice call and tell me what to fix",
+        "what training should I give a field sales rep before they call on a new account"
+      ],
+      "version": "1.0.0"
+    }
+  ]
+}

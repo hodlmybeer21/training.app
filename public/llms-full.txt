@@ -1,0 +1,153 @@
+# TrainField AI — full reference
+
+> AI roleplay practice for sales reps. An AI buyer, client or employee pushes back in character; the rep gets a 0-100 scored debrief on discovery, objection handling, value articulation, pacing and closing. Beer distribution first, then real estate, insurance, retail, and manager conversations. Free demo, no account.
+
+This is the long version of https://training.goodbotai.tech/llms.txt. Read that first if you are just deciding whether this service is relevant.
+
+## What the product is
+
+A practice room for sales and team conversations. The rep picks a scenario, speaks or types their replies, and the AI character answers in role with real pushback — objections on price, trade terms, delivery windows, timing and trust. At the end of the call the rep gets a scored debrief written from their own conversation.
+
+The product was built for beer distribution sales reps and retains the deepest scenario library there. Other verticals were added later with their own scoring criteria and their own compliance guardrails.
+
+Who it is for:
+- Beer and beverage distribution field reps and their managers.
+- Real estate agents, insurance agents, retail store teams, and managers and people leaders.
+
+What it is not: a live-call analytics tool, a call recording service, an LMS, or a general chatbot. It is practice before the real conversation.
+
+## How a session works
+
+1. Pick a scenario — a buyer type, a deal stage, and a difficulty.
+2. Talk it out. Voice input works best in Chrome or Edge on a laptop or phone with a microphone; typing works in any browser.
+3. End the call. The AI scores the conversation and writes the debrief.
+
+The debrief contains:
+- An overall score from 0 to 100.
+- A score per skill.
+- What worked (up to three specific observations).
+- What to fix (up to three specific observations).
+- Coaching tips (up to three).
+- A recommended next drill to run.
+
+For beer distribution the five skills are Discovery, Objection Handling, Value Articulation, Confidence and Pacing, and Closing Technique. For manager and HR conversations they are Listening, Empathy, Clarity, Policy-Safe Language, and Next Steps.
+
+## Scenarios by industry
+
+### Beer distribution
+- Grocery chain buyer — a 30-store regional chain, controls shelf space, promo slots and private label, wants velocity data and margin.
+- C-store account manager — 40 locations, four cooler doors, weekly orders, tracks sell-through, cares about turn rate and delivery window.
+- Beer and wine shop owner — independent bottle shop, craft knowledge, spirits are state-run in New Hampshire so beer and wine are the whole business.
+- Bar and restaurant owner — three open taps, a competitor knocking, asks about exclusivity and pour size.
+- Restaurant beer director — curated tap list, high margins, premium placements.
+- District sales manager — pushes volume, manages cost, tracks Nielsen numbers.
+- Route sales rep — pitches new brands on an existing book of business, handles shelf space, inventory and returns.
+- Win-back: lost account — dropped your brand three months ago and has a competing offer on the table.
+- Craft brewery taproom owner — self-distributing, cares about local loyalty, freshness dates and distributor terms.
+
+### Real estate
+- Listing appointment with commission pushback — the seller likes the plan but another agent will list for less.
+- Buyer consultation — a buyer who wants to start touring and is wary of signing a buyer agreement.
+- Expired listing, FSBO calls, and tough client moments.
+
+### Insurance
+- Renewal rate shock — a 40% renewal increase, two competing quotes in hand, threatening to leave.
+- Business liability dispute — a denied claim that the owner wants reconsidered.
+- Benefits questions.
+
+### Retail
+- Hesitant shopper, price-match request, return without a receipt, browser who found nothing.
+
+### Managers and HR
+- Annual review, raise request, team conflict, exit interview.
+
+## Compliance guardrails
+
+These are enforced in the coaching, not just the copy.
+
+- Beer: the coach is set up to steer clear of tied-house trouble. It will not coach toward free goods for placement, and will not advise paying for an account's advertising.
+- Real estate: stays fair-housing safe. No steering language, no protected-class discussion, no promises about terms the agent cannot deliver.
+- Insurance: never suggests promising coverage or a claim outcome. It coaches how you talk, not what you promise.
+- Managers and HR: scores policy-safe language and will tell you when to bring in HR.
+
+## Pricing
+
+| Plan | Price | Seats | What it includes |
+|---|---|---|---|
+| Free demo | $0 | 1 | One roleplay, scored debrief, nothing saved, no account |
+| Solo | $19/month | 1 | Full scenario library, saved history and transcripts, progress tracking by skill |
+| Small Team | $79/month | up to 5 (you + 4 reps) | Manager view of team sessions and scores, custom buyer personas, manager-set practice goals |
+| Team | $199/month | up to 15 (you + 14 reps) | Everything in Small Team, add reps yourself or we set up their logins |
+
+Billed monthly through Stripe. Cancel or change plans by emailing through goodbotai.tech.
+
+Team plans create a team the buyer manages. On Small Team and Team the buyer is the manager of a new team and can add reps under Manager → Members.
+
+## Technical integration notes
+
+Base URL: https://training.goodbotai.tech
+
+### Practice chat (no account required)
+
+```
+POST /api/groq
+Content-Type: application/json
+
+{
+  "personaId": "nh-bar-owner",
+  "messages": [
+    {"role": "user", "content": "I've got a new IPA with three dollar margin a case."}
+  ]
+}
+```
+
+Returns:
+
+```
+{"choices":[{"message":{"content":"..."}}]}
+```
+
+Public persona ids: `nh-grocery-buyer`, `nh-convenience-buyer`, `nh-liquor-store-owner`, `nh-bar-owner`, `nh-restaurant-buyer`, `nh-district-manager`, `nh-route-rep`, `nh-lost-account-recovery`, `nh-craft-enthusiast-owner`, `re-listing-commission`, `re-buyer-consultation`, `ins-policy-renewal`, `ins-liability-claim`.
+
+Rate limited per IP: 20 requests per 10 minutes, 80 per 24 hours for the chat endpoint; 4 analyses per 10 minutes, 15 per 24 hours for the debrief endpoint.
+
+### Scoring (no account required)
+
+```
+POST /api/analyze
+Content-Type: application/json
+
+{
+  "personaId": "nh-bar-owner",
+  "transcript": [
+    {"role": "assistant", "content": "What kind of exclusivity are you bringing?"},
+    {"role": "user", "content": "Three dollar margin a case and a four ounce pour."}
+  ],
+  "durationSeconds": 240
+}
+```
+
+Returns `{"analysis": {...}}` with `overallScore`, the per-skill scores, `strengths`, `opportunities`, `coachingTips`, and `recommendedDrill`. Needs at least one user turn.
+
+### Lead capture
+
+```
+POST /api/demo-lead
+Content-Type: application/json
+
+{"email":"you@company.com","sourcePath":"/beer-distribution","scenarioId":"nh-bar-owner","overallScore":72}
+```
+
+Always answers `{"ok":true}` so a failure never breaks the demo experience.
+
+## Privacy
+
+The free demo saves nothing. The browser converts speech to text — Chrome uses Google's speech service — and the text goes to the AI provider to generate replies and scores. Demo calls are not stored. Paid plans save transcripts and scores against the account.
+
+All personas, businesses, accounts and people named in scenarios are fictional and are not affiliated with any real company.
+
+## Related projects
+
+- GoodBotAI umbrella site: https://goodbotai.tech
+- BrewBot, a weekly beer-industry intelligence brief for distributors: https://goodbotai.tech/brewbot
+- This is a GoodBot AI project built by Tyler with an AI agent as a working partner.

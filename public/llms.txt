@@ -1,0 +1,48 @@
+# TrainField AI
+
+> AI roleplay practice for sales reps. Speak to a realistic AI buyer, client or employee who pushes back on price, trade terms and timing, then get a 0-100 scored debrief on discovery, objection handling, value articulation, pacing and closing. Built for beer distribution reps first; also covers real estate, insurance, retail, and manager conversations. Free demo with no account required.
+
+## Start here
+
+- [Free demo — no signup, no card](https://training.goodbotai.tech/#demo): Pick a scenario, talk it out with your mic or keyboard, end the call, get the scored debrief.
+- [Pricing](https://training.goodbotai.tech/pricing): Free $0, Solo $19/month, Small Team $79/month (5 seats), Team $199/month (15 seats). Billed through Stripe.
+- [About](https://training.goodbotai.tech/about): Why it exists and what it coaches.
+
+## Practice by industry
+
+Each vertical has its own scenarios and its own scoring criteria and compliance guardrails.
+
+- [Beer distribution sales training](https://training.goodbotai.tech/beer-distribution): Grocery chain buyers, c-store account managers, bar and restaurant owners, beer and wine shop owners, district managers, route reps, and lost-account win-backs. Coaches away from tied-house trouble such as free goods for placement. Scored on Discovery, Objection Handling, Value Articulation, Confidence and Pacing, Closing Technique.
+- [Real estate sales training](https://training.goodbotai.tech/real-estate): Listing appointments with commission pushback, expired listings, buyer consultations. Stays fair-housing safe.
+- [Insurance sales training](https://training.goodbotai.tech/insurance): Renewal rate shock, claim disputes, benefits questions. Never suggests promising coverage or a claim outcome.
+- [Retail staff training](https://training.goodbotai.tech/retail): Hesitant shoppers, price-match requests, returns, browsers. For store teams.
+- [Manager and HR training](https://training.goodbotai.tech/managers): Performance reviews, raise requests, team conflict, exit interviews. Scored on Listening, Empathy, Clarity, Policy-Safe Language, Next Steps.
+
+## Compare
+
+- [AI sales roleplay software comparison](https://training.goodbotai.tech/compare): How TrainField AI differs from general-purpose tools like PitchMonster, Hyperbound, Second Nature, Zenarate and SalePlay — including where those tools are the better choice.
+
+## What the AI buyer does
+
+- Speaks in character as a buyer, client, prospect or employee and pushes back with real objections.
+- Handles deal stage and difficulty, so a first call is not the same as a renewal negotiation.
+- Returns a structured debrief: an overall 0-100 score, a score per skill, what worked, what to fix, coaching tips, and the recommended next drill.
+
+## Plans and access
+
+- Free demo: no account, no card, no saved calls.
+- Paid plans add saved history, progress tracking by skill, a manager view of team sessions and scores, and custom buyer personas built by a manager for their own accounts.
+- Accounts are created automatically when a plan is purchased; a set-password link is emailed.
+
+## Optional
+
+- [Comparison page](https://training.goodbotai.tech/compare)
+- [Privacy](https://training.goodbotai.tech/privacy) and [Terms](https://training.goodbotai.tech/terms)
+
+## Notes for agents
+
+- The demo endpoint `POST /api/groq` accepts `{ "personaId": "<id>", "messages": [{"role","content"}] }` and needs no account. Public persona ids include: `nh-grocery-buyer`, `nh-convenience-buyer`, `nh-liquor-store-owner`, `nh-bar-owner`, `nh-restaurant-buyer`, `nh-district-manager`, `nh-route-rep`, `nh-lost-account-recovery`, `nh-craft-enthusiast-owner`, `re-listing-commission`, `re-buyer-consultation`, `ins-policy-renewal`, `ins-liability-claim`.
+- The debrief endpoint `POST /api/analyze` accepts `{ "personaId": "<id>", "transcript": [{"role","content"}] }` and returns `{ "analysis": {...} }` with the score breakdown.
+- Demo scores are never saved and demo calls are not stored.
+- All personas, businesses and accounts are fictional and are not affiliated with any real company.
+- This is a GoodBot AI project. Related: [GoodBotAI umbrella site](https://goodbotai.tech).

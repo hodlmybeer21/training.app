@@ -1,0 +1,60 @@
+{
+  "name": "trainfield-ai-sales-practice",
+  "displayName": "TrainField AI",
+  "description": "Run AI roleplay practice for sales reps and managers. Talk to a realistic AI buyer, client or employee who pushes back on price, trade terms and timing, then get a 0-100 scored debrief on discovery, objection handling, value articulation, pacing and closing. Built for beer distribution reps first, also real estate, insurance, retail, and manager conversations.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Tyler Dubuque / GoodBot AI",
+    "url": "https://training.goodbotai.tech"
+  },
+  "repository": "https://github.com/hodlmybeer21/training.app",
+  "homepage": "https://training.goodbotai.tech",
+  "documentationUrl": "https://training.goodbotai.tech/llms-full.txt",
+  "transports": ["streamable-http"],
+  "authentication": {
+    "type": "none",
+    "docsUrl": "https://training.goodbotai.tech/llms-full.txt"
+  },
+  "tools": [
+    {
+      "name": "start_roleplay_practice",
+      "summary": "Start an AI sales roleplay session with a realistic buyer. Call this to begin practising a pitch, objection, renewal or difficult conversation. Returns the buyer's opening line, ready to reply to."
+    },
+    {
+      "name": "send_roleplay_reply",
+      "summary": "Send the rep's reply to the AI buyer and get their response in character. Continue the conversation turn by turn. Returns the next buyer response."
+    },
+    {
+      "name": "score_roleplay_call",
+      "summary": "Score a completed roleplay conversation and return a 0-100 debrief: overall score, per-skill scores, what worked, what to fix, coaching tips, and the recommended next drill to run."
+    },
+    {
+      "name": "list_practice_scenarios",
+      "summary": "List the available practice scenarios with their persona ids, buyer type, industry and what each one tests. Use this to pick the right scenario before starting a roleplay."
+    },
+    {
+      "name": "get_sales_training_tips",
+      "summary": "Get a specific coaching tip for a sales or management conversation, tailored to a weak area such as discovery, objection handling, value articulation, pacing, closing, listening, empathy or policy-safe language."
+    }
+  ],
+  "categories": [
+    "sales-training",
+    "roleplay",
+    "coaching",
+    "beer-distribution",
+    "real-estate",
+    "insurance",
+    "retail",
+    "human-resources"
+  ],
+  "pricing": "freemium",
+  "rateLimits": {
+    "requestsPerMinute": 20
+  },
+  "metadata": {
+    "canonicalUrl": "https://training.goodbotai.tech",
+    "llmsTxt": "https://training.goodbotai.tech/llms.txt",
+    "freeDemo": true,
+    "pricingUrl": "https://training.goodbotai.tech/pricing"
+  }
+}
