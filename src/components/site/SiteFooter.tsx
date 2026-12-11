@@ -11,6 +11,7 @@ export default function SiteFooter() {
         <a href="/#demo">Free demo</a>
         <a href="/pricing">Pricing</a>
         <a href="/compare">Compare tools</a>
+        <a href="/tools">Free calculators</a>
         <a href="/about">About</a>
         <a href="/status">Status</a>
         <a href="/privacy">Privacy</a>

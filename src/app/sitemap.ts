@@ -4,7 +4,7 @@ import { INDUSTRIES } from '@/lib/industries';
 const SITE = 'https://training.goodbotai.tech';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const core = ['', '/pricing', '/about', '/status', '/privacy', '/terms', '/login'].map((path) => ({
+  const core = ['', '/pricing', '/about', '/tools', '/status', '/privacy', '/terms', '/login'].map((path) => ({
     url: `${SITE}${path}`,
     changeFrequency: 'monthly' as const,
     priority: path === '' ? 1 : 0.6,

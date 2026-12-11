@@ -18,6 +18,10 @@ Each vertical has its own scenarios and its own scoring criteria and compliance 
 - [Retail staff training](https://training.goodbotai.tech/retail): Hesitant shoppers, price-match requests, returns, browsers. For store teams.
 - [Manager and HR training](https://training.goodbotai.tech/managers): Performance reviews, raise requests, team conflict, exit interviews. Scored on Listening, Empathy, Clarity, Policy-Safe Language, Next Steps.
 
+## Free tools
+
+- [Beer sales calculators and objection cheat sheet](https://training.goodbotai.tech/tools): A tap-value calculator (what one tap is worth per month, cost per ounce, cost per pint, pints per keg), a price-per-pint calculator, and the six objections a beer buyer actually gives you with what to say back. Free, no account, nothing sent anywhere.
+
 ## Compare
 
 - [AI sales roleplay software comparison](https://training.goodbotai.tech/compare): How TrainField AI differs from general-purpose tools like PitchMonster, Hyperbound, Second Nature, Zenarate and SalePlay — including where those tools are the better choice.

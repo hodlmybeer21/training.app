@@ -83,6 +83,10 @@ Billed monthly through Stripe. Cancel or change plans by emailing through goodbo
 
 Team plans create a team the buyer manages. On Small Team and Team the buyer is the manager of a new team and can add reps under Manager → Members.
 
+## Free tools
+
+- /tools — two calculators and a six-objection cheat sheet for beer distribution reps. Everything runs in the browser; no account, no email, nothing sent anywhere. Carries HowTo and FAQPage structured data so an assistant can quote the objection answers directly.
+
 ## Technical integration notes
 
 Base URL: https://training.goodbotai.tech
