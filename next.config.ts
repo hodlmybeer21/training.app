@@ -4,23 +4,28 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Agentic Resource Discovery. Crawlers and Lighthouse look for this
-        // header to find the ARD manifest without having to guess the path.
-        // The manifest itself is at /.well-known/ard.json.
+        // Agentic Resource Discovery, plus the plain-text service summary.
+        //
+        // The llms.txt link uses a root-relative path: crawlers that check
+        // for a relative /llms.txt in the Link header were not matching the
+        // absolute form. The ARD link stays absolute because it points at a
+        // well-known path.
         source: '/:path*',
         headers: [
           {
             key: 'Link',
             value:
+              '</llms.txt>; rel="llms-txt", ' +
               '<https://training.goodbotai.tech/.well-known/ard.json>; rel="ard", ' +
-              '<https://training.goodbotai.tech/llms.txt>; rel="llms-txt"',
+              '</.well-known/mcp/server-card.json>; rel="mcp-server-card", ' +
+              '</.well-known/api-catalog>; rel="api-catalog"',
           },
         ],
       },
       {
-        // The ARD manifest and the MCP server card are public by design —
-        // that is how agents find them. Send CORS so crawlers on another
-        // origin can read them.
+        // The ARD manifest and the API catalog are public by design — that is
+        // how agents find them. CORS so a crawler on another origin can read
+        // them.
         source: '/.well-known/:path*',
         headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
       },

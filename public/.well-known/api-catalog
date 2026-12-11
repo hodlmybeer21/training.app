@@ -1,0 +1,138 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "TrainField AI",
+    "identifier": "did:web:training.goodbotai.tech",
+    "documentationUrl": "https://training.goodbotai.tech/llms-full.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:training.goodbotai.tech:mcp:sales-practice",
+      "displayName": "AI Sales Roleplay Practice",
+      "type": "application/mcp-server-card+json",
+      "url": "https://training.goodbotai.tech/.well-known/mcp/server-card.json",
+      "description": "Run AI roleplay practice for sales reps and managers. Talk to a realistic AI buyer, client or employee who pushes back on price, trade terms and timing, then get a 0-100 scored debrief on discovery, objection handling, value articulation, pacing and closing. Built for beer distribution reps first, also real estate, insurance, retail, and manager conversations.",
+      "capabilities": [
+        "SalesRoleplayPractice",
+        "ObjectionHandlingCoaching",
+        "ScoredDebrief",
+        "ManagerCoaching"
+      ],
+      "representativeQueries": [
+        "let me practice a beer distributor pitch to a grocery buyer",
+        "help me get better at handling price objections",
+        "practice a difficult customer conversation before my real call",
+        "train my sales reps on objection handling",
+        "score my sales practice call and tell me what to fix"
+      ],
+      "version": "1.0.0"
+    }
+  ],
+  "apiCatalog": {
+    "baseUrl": "https://training.goodbotai.tech",
+    "documentationUrl": "https://training.goodbotai.tech/llms-full.txt",
+    "openapiUrl": "https://training.goodbotai.tech/.well-known/openapi.json",
+    "apis": [
+      {
+        "identifier": "urn:air:training.goodbotai.tech:api:roleplay",
+        "displayName": "TrainField AI roleplay and scoring API",
+        "description": "Run a sales roleplay turn against a realistic AI buyer, and score a completed conversation into a 0-100 debrief. Both endpoints work without an account.",
+        "authentication": { "type": "none" },
+        "operations": [
+          {
+            "name": "practice_reply",
+            "method": "POST",
+            "path": "/api/groq",
+            "summary": "Send the rep's reply and get the AI buyer's next response in character",
+            "requestBody": {
+              "contentType": "application/json",
+              "example": {
+                "personaId": "nh-bar-owner",
+                "messages": [
+                  { "role": "user", "content": "I've got a new IPA with three dollar margin a case." }
+                ]
+              }
+            },
+            "responses": {
+              "200": {
+                "contentType": "application/json",
+                "example": {
+                  "choices": [
+                    { "message": { "content": "Three dollars a case? My volume isn't worth that." } }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "score_conversation",
+            "method": "POST",
+            "path": "/api/analyze",
+            "summary": "Score a completed roleplay conversation and return the scored debrief",
+            "requestBody": {
+              "contentType": "application/json",
+              "example": {
+                "personaId": "nh-bar-owner",
+                "transcript": [
+                  { "role": "assistant", "content": "What kind of exclusivity are you bringing?" },
+                  { "role": "user", "content": "Three dollar margin a case and a four ounce pour." }
+                ],
+                "durationSeconds": 240
+              }
+            },
+            "responses": {
+              "200": {
+                "contentType": "application/json",
+                "example": {
+                  "analysis": {
+                    "overallScore": 72,
+                    "discovery": 70,
+                    "objectionHandling": 65,
+                    "valueArticulation": 80,
+                    "confidencePacing": 75,
+                    "closingTechnique": 60,
+                    "strengths": ["..."],
+                    "opportunities": ["..."],
+                    "coachingTips": ["..."],
+                    "recommendedDrill": "..."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "capture_lead",
+            "method": "POST",
+            "path": "/api/demo-lead",
+            "summary": "Record a demo visitor's email against the scenario and score they practised",
+            "requestBody": {
+              "contentType": "application/json",
+              "example": {
+                "email": "rep@company.com",
+                "sourcePath": "/beer-distribution",
+                "scenarioId": "nh-bar-owner",
+                "overallScore": 72
+              }
+            },
+            "responses": { "200": { "contentType": "application/json", "example": { "ok": true } } }
+          }
+        ]
+      }
+    ],
+    "scenarios": [
+      { "id": "nh-grocery-buyer", "name": "Grocery Chain Buyer", "industry": "beer distribution" },
+      { "id": "nh-convenience-buyer", "name": "C-Store Account Manager", "industry": "beer distribution" },
+      { "id": "nh-liquor-store-owner", "name": "Beer & Wine Shop Owner", "industry": "beer distribution" },
+      { "id": "nh-bar-owner", "name": "NH Bar/Restaurant Owner", "industry": "beer distribution" },
+      { "id": "nh-restaurant-buyer", "name": "Restaurant Beer Director", "industry": "beer distribution" },
+      { "id": "nh-district-manager", "name": "District Sales Manager", "industry": "beer distribution" },
+      { "id": "nh-route-rep", "name": "Route Sales Rep", "industry": "beer distribution" },
+      { "id": "nh-lost-account-recovery", "name": "Win-Back: Lost Account", "industry": "beer distribution" },
+      { "id": "nh-craft-enthusiast-owner", "name": "Craft Brewery Taproom Owner", "industry": "beer distribution" },
+      { "id": "re-listing-commission", "name": "Listing Appointment: Commission Pushback", "industry": "real estate" },
+      { "id": "re-buyer-consultation", "name": "Buyer Consultation", "industry": "real estate" },
+      { "id": "ins-policy-renewal", "name": "Renewal Rate Shock", "industry": "insurance" },
+      { "id": "ins-liability-claim", "name": "Business Liability Dispute", "industry": "insurance" }
+    ]
+  }
+}

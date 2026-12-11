@@ -5,6 +5,7 @@ import { PERSONAS, Persona } from '@/lib/personas';
 import { NH_PERSONAS } from '@/lib/personas-nh';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
+import HomeStructuredData from '@/components/HomeStructuredData';
 import LeadCapture from '@/components/LeadCapture';
 import { SAMPLE_INCENTIVES, getSampleIncentive, normalizeIncentiveGoal, INCENTIVE_OUTCOME_LABEL, INCENTIVE_TYPE_LABEL } from '@/lib/incentives';
 import { RE_PERSONAS, INS_PERSONAS } from '@/lib/personas/index';
@@ -238,6 +239,7 @@ export default function Home() {
 
   return (
     <div>
+      <HomeStructuredData />
       <SiteHeader />
 
       {/* ── HERO ── */}

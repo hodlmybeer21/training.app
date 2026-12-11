@@ -1,0 +1,103 @@
+# TrainField AI — https://training.goodbotai.tech
+#
+# Content-Signal states a preference for how crawlers may use the content.
+# The policy is Cloudflare's, published under CC0 in September 2025.
+#
+# This site is deliberately open to AI systems: being citable by AI
+# assistants is how people find the product now. It is closed to training,
+# so the site can be quoted and cited without being turned into weights.
+#
+# search=yes     — index and link normally.
+# ai-input=yes   — allow grounding a generative answer on these pages.
+# ai-train=no    — do not use these pages to train or fine-tune a model.
+#
+# The Content-Usage lines carry the same intent in the IETF vocabulary for
+# parsers that implement that draft rather than Cloudflare's policy.
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Content-Usage: train-ai=n
+Allow: /
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /set-password
+
+# Search and answer engines. These are welcome — being cited by an AI
+# assistant is the point.
+User-agent: GPTBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: OAI-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: ChatGPT-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: Claude-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: Claude-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: Applebot-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: meta-externalagent
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: cohere-ai
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# Bulk training crawlers. The Disallow is the instruction that matters;
+# the signal states the terms behind it.
+User-agent: CCBot
+Content-Signal: search=no, ai-input=no, ai-train=no
+Content-Usage: train-ai=n
+Disallow: /
+
+User-agent: Bytespider
+Content-Signal: search=no, ai-input=no, ai-train=no
+Disallow: /
+
+User-agent: Diffbot
+Content-Signal: search=no, ai-input=no, ai-train=no
+Disallow: /
+
+# Agent discovery. These read the ARD manifest and the plain-text service
+# summary at /llms.txt.
+User-agent: ClaudeBot-Finder
+Allow: /
+
+User-agent: GPTBot-Finder
+Allow: /
+
+# Agentic Resource Discovery manifest and the plain-text service summary.
+# Published on our own domain, which is how ownership is proven.
+User-agent: *
+Allow: /.well-known/ard.json
+Allow: /.well-known/api-catalog
+Allow: /.well-known/mcp/
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+Sitemap: https://training.goodbotai.tech/sitemap.xml
