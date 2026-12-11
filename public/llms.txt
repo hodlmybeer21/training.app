@@ -34,6 +34,12 @@ Each vertical has its own scenarios and its own scoring criteria and compliance 
 - Paid plans add saved history, progress tracking by skill, a manager view of team sessions and scores, and custom buyer personas built by a manager for their own accounts.
 - Accounts are created automatically when a plan is purchased; a set-password link is emailed.
 
+## Deep reference
+
+- [llms-full.txt](https://training.goodbotai.tech/llms-full.txt): the full service reference — every scenario, the scoring criteria per industry, the compliance guardrails, pricing, and the request/response shape of the demo and scoring endpoints.
+- [OpenAPI description](https://training.goodbotai.tech/.well-known/openapi.json): machine-readable API description.
+- [Service status](https://training.goodbotai.tech/status): what is running right now and what changed recently.
+
 ## Optional
 
 - [Comparison page](https://training.goodbotai.tech/compare)
