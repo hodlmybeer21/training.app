@@ -82,7 +82,9 @@ export async function generateMetadata({
   const title = `${card.overall_score}/100 — ${card.scenario_name} | TrainField AI`;
   const description = `Scored ${card.overall_score}/100 practising ${card.scenario_name} with TrainField AI. Practise a hard sales conversation with an AI buyer that pushes back, and get a scored debrief.`;
   return {
-    title,
+    // The layout applies a "%s · TrainField AI" template. Using an absolute
+    // title here keeps it from being appended twice.
+    title: { absolute: title },
     description,
     alternates: { canonical: `/score/${id}` },
     openGraph: {
