@@ -5,6 +5,7 @@ import { PERSONAS, Persona } from '@/lib/personas';
 import { NH_PERSONAS } from '@/lib/personas-nh';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
+import LeadCapture from '@/components/LeadCapture';
 import { SAMPLE_INCENTIVES, getSampleIncentive, normalizeIncentiveGoal, INCENTIVE_OUTCOME_LABEL, INCENTIVE_TYPE_LABEL } from '@/lib/incentives';
 import { RE_PERSONAS, INS_PERSONAS } from '@/lib/personas/index';
 import { PUBLIC_DEMO_EXTRA_IDS } from '@/lib/demo-personas';
@@ -51,11 +52,11 @@ const TICKER_ITEMS = [
 // Honest one-liners for the industries TrainField has scenarios for. No customer
 // counts or results: describe what is in the product, nothing more.
 const INDUSTRIES = [
-  { emoji: '🍺', name: 'Beer distribution', tag: 'Where we started', desc: 'Grocery, c-store, bar and restaurant buyers, win-backs and ride-alongs. The coach is set up to steer clear of tied-house trouble like free goods or paying for an account\'s ads.' },
-  { emoji: '🏡', name: 'Real estate', tag: 'Agents', desc: 'Listing appointments with commission pushback, expired and FSBO calls, buyer consultations and tough client moments. The coach and the AI clients are set up to stay fair-housing safe.' },
-  { emoji: '🛡️', name: 'Insurance', tag: 'Agents & service', desc: 'Renewal rate shock, claim disputes and benefits questions. The coach is set up never to suggest promising coverage or a claim outcome.' },
-  { emoji: '🛍️', name: 'Retail', tag: 'Store teams', desc: 'Hesitant shoppers, price-match requests, returns and browsers who are not ready to buy.' },
-  { emoji: '📋', name: 'Managers & HR', tag: 'People leaders', desc: 'Reviews, raise requests, team conflict and exit interviews, scored on listening, empathy, clarity, policy-safe language and next steps.' },
+  { emoji: '🍺', name: 'Beer distribution', slug: 'beer-distribution', tag: 'Where we started', desc: 'Grocery, c-store, bar and restaurant buyers, win-backs and ride-alongs. The coach is set up to steer clear of tied-house trouble like free goods or paying for an account\'s ads.' },
+  { emoji: '🏡', name: 'Real estate', slug: 'real-estate', tag: 'Agents', desc: 'Listing appointments with commission pushback, expired and FSBO calls, buyer consultations and tough client moments. The coach and the AI clients are set up to stay fair-housing safe.' },
+  { emoji: '🛡️', name: 'Insurance', slug: 'insurance', tag: 'Agents & service', desc: 'Renewal rate shock, claim disputes and benefits questions. The coach is set up never to suggest promising coverage or a claim outcome.' },
+  { emoji: '🛍️', name: 'Retail', slug: 'retail', tag: 'Store teams', desc: 'Hesitant shoppers, price-match requests, returns and browsers who are not ready to buy.' },
+  { emoji: '📋', name: 'Managers & HR', slug: 'managers', tag: 'People leaders', desc: 'Reviews, raise requests, team conflict and exit interviews, scored on listening, empathy, clarity, policy-safe language and next steps.' },
 ];
 
 type Analysis = {
@@ -343,13 +344,14 @@ export default function Home() {
         <div className="section-label">Who it&apos;s for</div>
         <h2 id="who-title" className="section-title">Five industries.<br /><em>One way to practice.</em></h2>
         <div className="personas-grid">
-          {INDUSTRIES.map(({ emoji, name, tag, desc }) => (
-            <div key={name} className="persona-card">
+          {INDUSTRIES.map(({ emoji, name, tag, desc, slug }) => (
+            <a key={name} href={`/${slug}`} className="persona-card persona-card-link">
               <div className="persona-emoji" aria-hidden="true">{emoji}</div>
               <div className="persona-name">{name}</div>
               <div className="persona-desc">{desc}</div>
               <div className="persona-tag">{tag}</div>
-            </div>
+              <span className="persona-cta">See the {tag.toLowerCase()} scenarios →</span>
+            </a>
           ))}
         </div>
         <p style={{ fontSize: 14, fontWeight: 300, color: 'rgba(245,237,216,0.55)', marginTop: 24, maxWidth: 640, lineHeight: 1.6 }}>
@@ -613,6 +615,11 @@ export default function Home() {
                   );
                 })()}
                 {analysis.recommendedDrill && (<div className="fb-quote"><strong style={{ color: 'var(--amber)' }}>Next drill: </strong>{analysis.recommendedDrill}</div>)}
+                <LeadCapture
+                  scenarioId={selectedPersona.id}
+                  overallScore={clamp(analysis.overallScore)}
+                  scoreLabel={`${clamp(analysis.overallScore)}/100`}
+                />
                 <div className="debrief-cta">
                   <p>Demo scores aren&apos;t saved. With a plan, every call is scored and saved so you can track progress over time, and managers can see the whole team.</p>
                   <div className="row">
