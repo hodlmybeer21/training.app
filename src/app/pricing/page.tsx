@@ -1,4 +1,5 @@
 'use client';
+import { paths, slugs, validSlug, demoUrl, pricingUrl } from '@/lib/practice-paths';
 import { useState, useEffect } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { useRouter } from 'next/navigation';
@@ -24,7 +25,7 @@ const TIERS: Tier[] = [
     period: 'no account',
     description: 'Try a real roleplay right now, straight from the home page.',
     features: [
-      'Any of the built-in buyer scenarios',
+      'Selected scenarios in all five industries',
       'Voice or typed replies',
       'Scored debrief at the end of the call',
       'Nothing is saved',
@@ -36,7 +37,7 @@ const TIERS: Tier[] = [
     name: 'Solo',
     price: 19,
     period: '/ month',
-    description: 'For a rep who wants to practice before the calls that matter.',
+    description: 'For one person preparing for tough conversations.',
     features: [
       'Full scenario library across 5 industries: beer distribution, real estate, insurance, retail, managers & HR',
       'Pick the deal stage and difficulty',
@@ -52,7 +53,7 @@ const TIERS: Tier[] = [
     name: 'Small Team',
     price: 79,
     period: '/ month',
-    description: 'For a sales manager with a small team.',
+    description: 'For a manager coaching up to four other people.',
     features: [
       'Everything in Solo',
       'Up to 5 seats (you + 4 reps)',
@@ -87,19 +88,24 @@ const FAQ: [string, string][] = [
 ];
 
 export default function PricingPage() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{email?: string} | null>(null);
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const supabase = createClient();
   const router = useRouter();
+  const [industry, setIndustry] = useState<ReturnType<typeof validSlug>>();
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIndustry(validSlug(new URLSearchParams(window.location.search).get('industry'))));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
-  }, []);
+  }, [supabase]);
 
   async function handleCheckout(tier: Tier) {
     if (tier.id === 'demo') {
-      router.push('/#demo');
+      router.push(demoUrl(industry));
       return;
     }
 
@@ -112,21 +118,22 @@ export default function PricingPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            category: industry ? paths[industry].category : undefined,
             priceId: tier.id,
             successUrl: `${baseUrl}/welcome?checkout=success`,
-            cancelUrl: `${baseUrl}/pricing`,
+            cancelUrl: `${baseUrl}${pricingUrl(industry)}`,
           }),
         });
         const data = await res.json();
         if (data.url) {
-          window.location.href = data.url;
+          window.location.assign(data.url);
         } else {
           setMessage(data.error || 'Checkout not available.');
           setLoadingTier(null);
           return;
         }
-      } catch (e: any) {
-        setMessage(e.message);
+      } catch {
+        setMessage('Could not reach checkout. Please try again.');
         setLoadingTier(null);
         return;
       }
@@ -142,10 +149,11 @@ export default function PricingPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          category: industry ? paths[industry].category : undefined,
           priceId: tier.id, // 'solo' | 'small' | 'team'
           email: user.email,
           successUrl: `${baseUrl}/welcome?checkout=success`,
-          cancelUrl: `${baseUrl}/pricing`,
+          cancelUrl: `${baseUrl}${pricingUrl(industry)}`,
         }),
       });
 
@@ -156,12 +164,12 @@ export default function PricingPage() {
       }
 
       if (data.url) {
-        window.location.href = data.url;
+        window.location.assign(data.url);
       } else {
         setMessage('Checkout is not available right now. Please contact us through goodbotai.tech.');
       }
-    } catch (e: any) {
-      setMessage(e.message);
+    } catch {
+      setMessage('Could not reach checkout. Please try again.');
     }
 
     setLoadingTier(null);
@@ -173,8 +181,14 @@ export default function PricingPage() {
       <main className="page-main">
         <section className="page-hero">
           <div className="section-label">Pricing</div>
-          <h1>Practice is free to try.<br /><em>Progress is a plan.</em></h1>
-          <p>Run the demo with no account. When you want every call scored, saved and tracked, or want to coach a team, pick a monthly plan. Cancel any time.</p>
+          <h1>Practice for free.<br /><em>Track progress with a plan.</em></h1>
+          <label htmlFor="practice-industry">Starting library for new accounts </label>
+          <select id="practice-industry" style={{background:'var(--cream)',color:'var(--dark)',padding:12,borderRadius:8,maxWidth:'100%'}} value={industry ?? ''} onChange={e=>setIndustry(validSlug(e.target.value))}>
+            <option value="">Choose your field</option>
+            {slugs.map(s=><option key={s} value={s}>{paths[s].label}</option>)}
+          </select>
+          {industry && <p>{paths[industry].next}</p>}
+          <p>All paid plans include every industry. Start with Solo for saved calls and skill scores, or choose a team plan to coach others. Cancel any time.</p>
         </section>
 
         {message && <div className="notice" role="alert">{message}</div>}
@@ -182,7 +196,7 @@ export default function PricingPage() {
         <section className="tiers">
           {TIERS.map((tier) => (
             <div key={tier.id} className={`tier ${tier.featured ? 'featured' : ''}`}>
-              {tier.featured && <div className="tier-badge">Most popular</div>}
+              {tier.featured && <div className="tier-badge">Individual plan</div>}
               <div className="tier-name">{tier.name}</div>
               <div className="tier-price"><b>${tier.price}</b><span>{tier.period}</span></div>
               <div className="tier-desc">{tier.description}</div>

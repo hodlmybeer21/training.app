@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { teamCategory } from '@/lib/server/teams';
 import { PLANS, TIER_DISPLAY, isPlanKey, priceIdForPlan, seatSummary } from '@/lib/tiers';
 import { safeRedirectUrl } from '@/lib/server/redirects';
 
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
       success_url: successUrl,
       cancel_url: cancelUrl,
       // The webhook reads the tier from here (see tierFromCheckoutMetadata).
-      metadata: { plan, tier },
+      metadata: { plan, tier, category: teamCategory(body.category) },
       subscription_data: { metadata: { plan, tier } },
       branding_settings: CHECKOUT_BRANDING,
       // Same seat wording as the pricing page (seats include the manager).

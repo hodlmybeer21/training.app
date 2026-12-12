@@ -9,17 +9,23 @@ import HomeStructuredData from '@/components/HomeStructuredData';
 import LeadCapture from '@/components/LeadCapture';
 import ShareScoreCard from '@/components/ShareScoreCard';
 import { SAMPLE_INCENTIVES, getSampleIncentive, normalizeIncentiveGoal, INCENTIVE_OUTCOME_LABEL, INCENTIVE_TYPE_LABEL } from '@/lib/incentives';
-import { RE_PERSONAS, INS_PERSONAS } from '@/lib/personas/index';
+import { paths, slugs, validSlug, pricingUrl } from '@/lib/practice-paths';
+import { RE_PERSONAS, INS_PERSONAS, RETAIL_PERSONAS, HR_PERSONAS } from '@/lib/personas/index';
 import { PUBLIC_DEMO_EXTRA_IDS } from '@/lib/demo-personas';
 import { incentivesAllowed, profileFor, skillLabels } from '@/lib/industry';
 // Same list the server allows for the free demo (ai-guard.ts).
-const DEMO_EXTRA = [...RE_PERSONAS, ...INS_PERSONAS].filter(p => PUBLIC_DEMO_EXTRA_IDS.includes(p.id));
+const DEMO_EXTRA = [...RE_PERSONAS, ...INS_PERSONAS, ...RETAIL_PERSONAS, ...HR_PERSONAS].filter(p => PUBLIC_DEMO_EXTRA_IDS.includes(p.id));
 const ALL_PERSONAS = [...PERSONAS, ...NH_PERSONAS, ...DEMO_EXTRA];
 
 type Message = { role: 'system' | 'user' | 'assistant'; content: string };
 type Status = 'idle' | 'listening' | 'thinking' | 'speaking';
-type SR = any;
-declare global { interface Window { SpeechRecognition: new () => SR; webkitSpeechRecognition: new () => SR; } }
+type SR = {
+  continuous: boolean; interimResults: boolean; lang: string;
+  start(): void; abort(): void;
+  onerror: () => void; onend: () => void;
+  onresult: (event: {resultIndex: number; results: ArrayLike<{isFinal: boolean; 0: {transcript: string}}>}) => void;
+};
+
 
 function speak(text: string, persona: Persona, onEnd: () => void) {
   const synth = window.speechSynthesis;
@@ -38,12 +44,14 @@ function speak(text: string, persona: Persona, onEnd: () => void) {
 
 const CATEGORIES = [
   { id: 'all', label: 'All' },
-  { id: 'beer', label: '🍺 Beer distribution' },
-  { id: 'real-estate', label: '🏡 Real estate' },
-  { id: 'insurance', label: '🛡️ Insurance' },
-  { id: 'sales', label: '💼 General sales' },
-  { id: 'hr', label: '📋 Managers & HR' },
+  ...slugs.map(id => ({ id, label: paths[id].label })),
+  { id: 'sales', label: 'General sales' },
 ];
+function optionsFor(filter: string) {
+  const slug = validSlug(filter);
+  const category = slug ? paths[slug].category : 'b2b';
+  return ALL_PERSONAS.filter(p => filter === 'all' || profileFor(p.id) === category);
+}
 
 const TICKER_ITEMS = [
   'Bar & Restaurant Owner', 'Grocery Chain Buyer', 'Win-Back Campaign',
@@ -110,7 +118,8 @@ export default function Home() {
   const convRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setVoiceSupported('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+    const frame = requestAnimationFrame(() => setVoiceSupported('SpeechRecognition' in window || 'webkitSpeechRecognition' in window));
+    return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [messages]);
 
@@ -158,13 +167,13 @@ export default function Home() {
     window.speechSynthesis?.cancel();
     speakingRef.current = false;
     const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SRClass();
+    const recognition: SR = new SRClass();
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.lang = 'en-US';
     recognitionRef.current = recognition;
     let finalTranscript = '';
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event) => {
       let interim = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const t = event.results[i][0].transcript;
@@ -222,21 +231,28 @@ export default function Home() {
 
   const resetConversation = () => {
     stopSpeaking(); setStarted(false); setMessages([]); setAnalysis(null); setAnalyzeError(''); conversationRef.current = [];
-    document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
+    requestAnimationFrame(() => document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' }));
   };
 
   const statusColor: Record<Status, string> = { idle: 'rgba(245,237,216,0.3)', listening: '#ef4444', thinking: '#D4860A', speaking: '#9DC44B' };
 
-  const filteredPersonas = ALL_PERSONAS.filter(p => {
-    if (categoryFilter === 'all') return true;
-    const industry = profileFor(p.id);
-    if (categoryFilter === 'beer') return industry === 'beer-distribution';
-    if (categoryFilter === 'real-estate') return industry === 'real-estate';
-    if (categoryFilter === 'insurance') return industry === 'insurance';
-    if (categoryFilter === 'sales') return industry === 'b2b';
-    if (categoryFilter === 'hr') return industry === 'hr-management';
-    return true;
-  });
+  const chooseField = useCallback((filter: string) => {
+    const slug = validSlug(filter);
+    const options = optionsFor(filter);
+    const selected = slug && options.find(p => p.id === paths[slug].first);
+    setCategoryFilter(filter);
+    setSelectedPersona(selected || options[0]);
+    setIncentiveId('');
+  }, []);
+  useEffect(() => {
+    const slug = validSlug(new URLSearchParams(window.location.search).get('industry'));
+    if (!slug) return;
+    const frame = requestAnimationFrame(() => chooseField(slug));
+    return () => cancelAnimationFrame(frame);
+  }, [chooseField]);
+  const filteredPersonas = optionsFor(categoryFilter);
+  const field = slugs.find(s => paths[s].category === demoIndustry);
+  const track = field && paths[field];
 
   return (
     <div>
@@ -249,10 +265,10 @@ export default function Home() {
         <div className="hero-left">
           <div className="eyebrow">
             <div className="eyebrow-dot" />
-            Built for beer distribution reps · now for real estate, insurance, retail and managers too
+            Voice practice for sales, service and management
           </div>
           <h1 className="font-display" style={{ fontSize: 'clamp(72px, 8vw, 108px)', lineHeight: 0.92, letterSpacing: '0.01em', color: 'var(--cream)', marginBottom: 12 }}>
-            Train<span style={{ color: 'var(--amber)', display: 'block' }}>Before<br />You Pitch.</span>
+            Practice<span style={{ color: 'var(--amber)', display: 'block' }}>the hard<br />part.</span>
           </h1>
           <p className="tagline" style={{ fontSize: 17, fontWeight: 300, lineHeight: 1.6, color: 'rgba(245,237,216,0.7)', maxWidth: 440, margin: '22px 0 40px' }}>
             Rehearse the tough conversation out loud with an AI buyer, client or employee who pushes back, then get a scored debrief on what to fix before the real one.
@@ -358,7 +374,7 @@ export default function Home() {
           ))}
         </div>
         <p style={{ fontSize: 14, fontWeight: 300, color: 'rgba(245,237,216,0.55)', marginTop: 24, maxWidth: 640, lineHeight: 1.6 }}>
-          The free demo below has beer, real estate, insurance, general sales and manager scenarios. The full libraries for each industry, including retail, come with a plan.
+          Try every field for free. A plan adds the full library, adjustable difficulty and saved practice history.
         </p>
       </section>
 
@@ -434,7 +450,8 @@ export default function Home() {
       </section>
 
       {/* ── DEMO ── */}
-      <section id="demo" className="app-section">
+      <div id="demo" style={{ scrollMarginTop: 80 }}>
+      <section className="app-section" hidden={started}>
         <span id="start" />
         <div className="section-label">Free demo · no account</div>
         <h2 className="section-title" style={{ fontSize: 'clamp(40px, 4vw, 64px)', marginBottom: 16 }}>
@@ -449,7 +466,8 @@ export default function Home() {
           {CATEGORIES.map(cat => (
             <button
               key={cat.id}
-              onClick={() => setCategoryFilter(cat.id)}
+              aria-pressed={categoryFilter === cat.id}
+              onClick={() => chooseField(cat.id)}
               className={`cat-btn ${categoryFilter === cat.id ? 'active' : ''}`}
             >
               {cat.label}
@@ -457,12 +475,19 @@ export default function Home() {
           ))}
         </div>
 
+        {track && selectedPersona.id === track.first && (
+          <aside style={{borderLeft:'3px solid var(--amber)',padding:'4px 16px',marginBottom:24,lineHeight:1.6,color:'var(--cream)'}}>
+            <strong>{track.title}</strong><br />{track.goal}
+          </aside>
+        )}
         {/* Persona grid */}
         <div className="persona-grid">
           {filteredPersonas.map(p => (
             <button
               key={p.id}
-              onClick={() => setSelectedPersona(p)}
+              data-persona={p.id}
+              aria-pressed={selectedPersona.id === p.id}
+              onClick={() => { setIncentiveId(''); setSelectedPersona(p); }}
               className={`persona-card ${selectedPersona.id === p.id ? 'selected' : ''}`}
               style={selectedPersona.id === p.id ? { borderColor: 'var(--amber)', background: 'var(--dark2)', textAlign: 'left' } : { textAlign: 'left' }}
             >
@@ -470,7 +495,7 @@ export default function Home() {
                 <span style={{ fontSize: 24 }}>{p.emoji}</span>
                 <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--cream)' }}>{p.name}</span>
               </div>
-              <p style={{ fontSize: 11, color: 'rgba(245,237,216,0.45)', lineHeight: 1.5 }}>{p.description}</p>
+              <p style={{ fontSize: 13, color: 'rgba(245,237,216,0.75)', lineHeight: 1.5 }}>{p.description}</p>
             </button>
           ))}
         </div>
@@ -508,10 +533,11 @@ export default function Home() {
 
         <button
           onClick={startConversation}
+          aria-label={`Start free practice: ${selectedPersona.name}`}
           className="btn-primary demo-start"
           style={{ display: 'block', marginTop: 32, fontSize: 15, padding: '16px 40px' }}
         >
-          Start roleplay: {selectedPersona.emoji} {selectedPersona.name}
+          Start free practice →
         </button>
       </section>
 
@@ -633,9 +659,10 @@ export default function Home() {
                   scoreLabel={`${clamp(analysis.overallScore)}/100`}
                 />
                 <div className="debrief-cta">
-                  <p>Demo scores aren&apos;t saved. With a plan, every call is scored and saved so you can track progress over time, and managers can see the whole team.</p>
+                  <p><strong>Next round: {SKILLS.reduce((a,b) => clamp(analysis[a.key]) <= clamp(analysis[b.key]) ? a : b).label}</strong></p>
+                  <p>{track ? track.next : 'Try a harder objection and compare your scores.'} Retry free now. Solo saves future calls and lets you track each skill over time. This demo won’t transfer.</p>
                   <div className="row">
-                    <a href="/pricing" className="btn-primary">See plans</a>
+                    <a href={pricingUrl(field)} className="btn-primary">Solo $19/mo · Compare plans</a>
                     <button onClick={startConversation} className="btn-ghost">Run it again</button>
                   </div>
                 </div>
@@ -645,6 +672,7 @@ export default function Home() {
           )}
         </div>
       )}
+      </div>
 
       {/* ── FINAL CTA ── */}
       <section className="cta-section">

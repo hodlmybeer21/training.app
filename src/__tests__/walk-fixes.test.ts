@@ -162,9 +162,9 @@ const post = (url: string, body: unknown) => new Request(`http://x${url}`, { met
 
 // ── 1 & 5: checkout gives team-plan buyers a team ─────────────────────────────
 describe('checkout: team-plan buyers get a team', () => {
-  const run = async (email: string, plan: string, tier: string) => {
+  const run = async (email: string, plan: string, tier: string, category?: string) => {
     const { handleCheckoutCompleted } = await import('@/lib/server/checkout');
-    await handleCheckoutCompleted(fakeClient, {} as any, { id: 'cs_1', customer_email: email, metadata: { plan, tier } } as any);
+    await handleCheckoutCompleted(fakeClient, {} as any, { id: 'cs_1', customer_email: email, metadata: { plan, tier, category } } as any);
   };
 
   it('a new Team buyer becomes manager of a brand-new team', async () => {
@@ -177,6 +177,14 @@ describe('checkout: team-plan buyers get a team', () => {
     expect(team).toBeTruthy();
     expect(team.name).toBe("buyer's team");
     expect(db.teams).toHaveLength(3);
+  });
+
+  it.each([['solo', 'solo', 'retail'], ['small', 'small-team', 'hr-management'], ['team', 'team', 'insurance']])('opens %s in the chosen industry', async (plan, tier, category) => {
+    await run('buyer@example.com', plan, tier, category);
+    const user = auth.users.find(u => u.email === 'buyer@example.com')!;
+    const profile = db.profiles.find(p => p.id === user.id)!;
+    expect(profile).toMatchObject({ category });
+    if (plan !== 'solo') expect(db.teams.find(t => t.id === profile.team_id)).toMatchObject({ category });
   });
 
   it('a webhook retry does not create a second team', async () => {
