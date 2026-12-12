@@ -2,7 +2,7 @@ import type Stripe from 'stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { TIER_DISPLAY, roleForTier, tierForPriceId, tierFromCheckoutMetadata, type PaidTier } from '@/lib/tiers';
 import { createInvitedUser, findUserByEmail, sendInviteEmail } from '@/lib/server/invites';
-import { createTeam, defaultTeamName, DEFAULT_TEAM_CATEGORY } from '@/lib/server/teams';
+import { createTeam, defaultTeamName, DEFAULT_TEAM_CATEGORY, teamCategory } from '@/lib/server/teams';
 
 // Handles a completed Stripe checkout: records the paid tier on the user and,
 // for a new customer, creates an invited account and emails a set-password link.
@@ -94,7 +94,8 @@ export async function handleCheckoutCompleted(
   // New customer: invite flow, no password is generated. They set their own from the emailed link.
   const { user, link } = await createInvitedUser(supabase, email, { tier });
   const displayName = email.split('@')[0];
-  const teamId = tier === 'solo' ? null : await createTeam(supabase, defaultTeamName(displayName, email), DEFAULT_TEAM_CATEGORY);
+  const category = teamCategory(session.metadata?.category);
+  const teamId = tier === 'solo' ? null : await createTeam(supabase, defaultTeamName(displayName, email), category);
   const { error: profileError } = await supabase
     .from('profiles')
     .upsert({
@@ -102,7 +103,8 @@ export async function handleCheckoutCompleted(
       role: roleForTier(tier),
       tier,
       display_name: displayName,
-      ...(teamId ? { team_id: teamId, category: DEFAULT_TEAM_CATEGORY } : {}),
+      category,
+      ...(teamId ? { team_id: teamId } : {}),
     });
   if (profileError) throw new Error(`profile insert failed: ${profileError.message}`);
 

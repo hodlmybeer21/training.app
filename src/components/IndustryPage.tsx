@@ -1,3 +1,4 @@
+import { paths, demoUrl, pricingUrl } from '@/lib/practice-paths';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import SiteHeader from '@/components/site/SiteHeader';
@@ -122,14 +123,14 @@ export default function IndustryPageBody({ slug }: { slug: string }) {
           </h1>
           <p>{industry.subhead}</p>
           <div className="hero-cta-row">
-            <a className="btn-primary" href="/#demo">
-              Try the free demo
+            <a className="btn-primary" href={demoUrl(industry.slug)}>
+              {paths[industry.slug].title} · Free demo
             </a>
-            <a className="btn-ghost" href="/pricing">
+            <a className="btn-ghost" href={pricingUrl(industry.slug)}>
               See plans
             </a>
           </div>
-          <p className="cta-note">Free demo, no account. Nothing is saved.</p>
+          <p className="cta-note">Your goal: {paths[industry.slug].goal} No signup required.</p>
         </section>
 
         <section className="lp-section">
@@ -205,10 +206,10 @@ export default function IndustryPageBody({ slug }: { slug: string }) {
             get the full scored debrief at the end.
           </p>
           <div className="hero-cta-row center">
-            <a className="btn-primary" href="/#demo">
+            <a className="btn-primary" href={demoUrl(industry.slug)}>
               Start the free demo
             </a>
-            <a className="btn-ghost" href="/pricing">
+            <a className="btn-ghost" href={pricingUrl(industry.slug)}>
               See plans from $19/mo
             </a>
           </div>

@@ -5,4 +5,7 @@ export const PUBLIC_DEMO_EXTRA_IDS = [
   're-buyer-consultation',
   'ins-policy-renewal',
   'ins-liability-claim',
+  'retail-hesitant-customer',
+  'retail-competitor-price-match',
+  'hr-raise-conversation',
 ];

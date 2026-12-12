@@ -212,7 +212,13 @@ describe('free demo', () => {
   it('offers real estate and insurance personas without an account', () => {
     expect(publicPersona('re-listing-commission')?.id).toBe('re-listing-commission');
     expect(publicPersona('ins-policy-renewal')?.id).toBe('ins-policy-renewal');
-    expect(publicPersona('hr-raise-conversation')).toBeNull();
+    expect(publicPersona('hr-performance-coaching')).toBeNull();
+  });
+  it('offers focused retail and manager practice while keeping the rest paid', () => {
+    for (const id of ['retail-hesitant-customer', 'retail-competitor-price-match', 'hr-raise-conversation']) {
+      expect(publicPersona(id)?.id).toBe(id);
+    }
+    expect(publicPersona('retail-product-question')).toBeNull();
   });
 
   it('a real estate demo debrief has no beer tips even if the model drifts', async () => {
